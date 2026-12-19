@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "catalog:tmdb": "node scripts/generate-tmdb-catalog.mjs"
+    "catalog:tmdb": "node scripts/generate-tmdb-catalog.mjs",
+    "dev:desktop": "node scripts/next-desktop.mjs dev",
+    "build:desktop": "node scripts/next-desktop.mjs build"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^6.7.2",
@@ -22,6 +24,7 @@
     "react-dom": "19.0.0"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

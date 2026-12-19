@@ -2089,3 +2089,13 @@ button.chip:hover {
   background: var(--nk-hero);
   border-radius: 8px;
 }
+
+
+/* Native-style mobile form behavior: prevent automatic input zoom. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
