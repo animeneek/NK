@@ -13,7 +13,7 @@ const IMG = "https://image.tmdb.org/t/p/";
 export const tmdbImage = (path: string | null | undefined, size: string) =>
   path ? `${IMG}${size}${path}` : null;
 
-const catalog = () => getJSON<Catalog>("/NK/data/tmdb-catalog.json", { ttl: 300_000, retries: 1 });
+const catalog = () => getJSON<Catalog>(process.env.NEXT_PUBLIC_NK_DESKTOP === "1" ? "/data/tmdb-catalog.json" : "/NK/data/tmdb-catalog.json", { ttl: 300_000, retries: 1 });
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function normalize(r: any, kind: Kind): Title {
