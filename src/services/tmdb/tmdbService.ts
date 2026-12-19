@@ -93,6 +93,28 @@ export const tmdbService = {
     page?: number;
     includeAdult?: boolean;
   }) {
+    const proxy = process.env.NEXT_PUBLIC_TMDB_PROXY_URL?.replace(/\/$/, "");
+    if (proxy) {
+      const params = new URLSearchParams({
+        page: String(options.page ?? 1),
+        include_adult: String(options.includeAdult ?? false),
+        sort_by: options.sort ?? "popularity.desc",
+      });
+      if (options.genre) params.set("with_genres", options.genre);
+      if (options.year) params.set(kind === "movie" ? "primary_release_year" : "first_air_date_year", String(options.year));
+      if (options.minRating) params.set("vote_average.gte", String(options.minRating));
+      const response = await getJSON<{ results?: any[]; page?: number; total_pages?: number; total_results?: number }>(
+        `${proxy}/3/discover/${kind}?${params.toString()}`,
+        { ttl: 120_000, retries: 1, init: { headers: { Accept: "application/json" } } },
+      );
+      const items = (response.results ?? []).map(item => normalize(item, kind));
+      return {
+        items,
+        page: response.page ?? options.page ?? 1,
+        totalPages: Math.max(1, response.total_pages ?? 1),
+        total: response.total_results ?? items.length,
+      };
+    }
     const data = await catalog();
     const keys = kind === "movie"
       ? ["trending_movie", "movie_popular", "movie_top_rated", "movie_upcoming"]
@@ -132,7 +154,7 @@ export const tmdbService = {
     if (proxy) {
       const params = new URLSearchParams({ query: q, page: String(page), include_adult: String(includeAdult) });
       const response = await getJSON<{ results?: any[]; page?: number; total_pages?: number; total_results?: number }>(
-        `${proxy.replace(/\\/$/, "")}/3/search/multi?${params.toString()}`,
+        `${proxy.replace(/\/$/, "")}/3/search/multi?${params.toString()}`,
         { ttl: 60_000, retries: 1, init: { headers: { Accept: "application/json" } } },
       );
       const items = (response.results ?? [])
@@ -163,9 +185,11 @@ export const tmdbService = {
   },
 
   async details(kind: Kind, id: number): Promise<TitleDetail> {
-    const data = await catalog();
-    const r = data.details[`${kind}-${id}`];
-    if (!r) throw new Error("This title is not in the locally cached catalogue yet.");
+    const proxy = process.env.NEXT_PUBLIC_TMDB_PROXY_URL?.replace(/\/$/, "");
+    const r = proxy
+      ? await getJSON<any>(`${proxy}/3/${kind}/${id}?append_to_response=credits,videos,similar,recommendations`, { ttl: 300_000, retries: 1, init: { headers: { Accept: "application/json" } } })
+      : (await catalog()).details[`${kind}-${id}`];
+    if (!r) throw new Error("Title details are unavailable.");
     const base = normalize(r, kind);
     const cast: Person[] = (r.credits?.cast ?? []).slice(0, 20).map((c: any) => ({
       id: c.id, name: c.name, role: c.character, image: tmdbImage(c.profile_path, "w185"),
@@ -196,8 +220,10 @@ export const tmdbService = {
   },
 
   async season(id: number, season: number): Promise<Episode[]> {
-    const data = await catalog();
-    const result = data.seasons[`${id}-${season}`];
+    const proxy = process.env.NEXT_PUBLIC_TMDB_PROXY_URL?.replace(/\/$/, "");
+    const result = proxy
+      ? await getJSON<any>(`${proxy}/3/tv/${id}/season/${season}`, { ttl: 300_000, retries: 1, init: { headers: { Accept: "application/json" } } })
+      : (await catalog()).seasons[`${id}-${season}`];
     if (!result) return [];
     return (result.episodes ?? []).map((e: any) => ({
       number: e.episode_number,
