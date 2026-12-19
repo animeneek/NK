@@ -19,86 +19,17 @@ const LANGS = [
 ];
 
 function AccountCard() {
-  const { account, syncState, register, login, logout, syncNow } = useStore();
-  const [tab, setTab] = useState<"login" | "register">("login");
-  const [u, setU] = useState("");
-  const [p, setP] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setErr("");
-    try {
-      await (tab === "login" ? login(u.trim(), p) : register(u.trim(), p));
-      setP("");
-    } catch (x) {
-      setErr(x instanceof ApiError ? x.message : "Something went wrong.");
-    } finally {
-      setBusy(false);
-    }
-  };
-  const status = { off: "", idle: "Ready", syncing: "Syncing…", synced: "All changes synced", error: "Sync failed — will retry on next change" }[syncState];
-
   return (
     <section className="form-card" aria-label="Account" style={{ margin: "var(--gap) 0 0" }}>
       <h3 className="display">Account &amp; sync</h3>
-      {account ? (
-        <>
-          <p style={{ margin: 0 }}>
-            Signed in as <b>{account.username}</b>
-            {status && <span className="card-sub"> · {status}</span>}
-          </p>
-          <p className="card-sub" style={{ margin: 0 }}>
-            Your profile, My List, history and colours sync to every device you sign in on.
-          </p>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button className="btn btn-accent btn-sm" onClick={syncNow}>
-              Sync now
-            </button>
-            <button className="btn btn-outline btn-sm" onClick={logout}>
-              Sign out
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <p className="card-sub" style={{ margin: 0 }}>
-            Optional. Create an account to keep your list, history and colours on all your devices. Your data is encrypted before it is stored.
-          </p>
-          <div style={{ display: "flex", gap: 8 }} role="tablist">
-            <button className="pill" role="tab" aria-selected={tab === "login"} aria-pressed={tab === "login"} onClick={() => setTab("login")}>
-              Sign in
-            </button>
-            <button className="pill" role="tab" aria-selected={tab === "register"} aria-pressed={tab === "register"} onClick={() => setTab("register")}>
-              Create account
-            </button>
-          </div>
-          <form onSubmit={submit} style={{ display: "grid", gap: 12, maxWidth: 420 }}>
-            <div className="field">
-              <label htmlFor="au">Username</label>
-              <input id="au" className="input" value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" required minLength={3} maxLength={24} />
-            </div>
-            <div className="field">
-              <label htmlFor="ap">Password</label>
-              <input id="ap" type="password" className="input" value={p} onChange={(e) => setP(e.target.value)} autoComplete={tab === "login" ? "current-password" : "new-password"} required minLength={8} />
-            </div>
-            {err && (
-              <p role="alert" style={{ margin: 0, color: "#b3261e", fontWeight: 600 }}>
-                {err}
-              </p>
-            )}
-            <button className="btn btn-accent" disabled={busy} style={{ justifySelf: "start" }}>
-              {busy ? "Please wait…" : tab === "login" ? "Sign in" : "Create account"}
-            </button>
-          </form>
-        </>
-      )}
+      <p className="card-sub" style={{ margin: 0 }}>
+        Cloud accounts are unavailable on this static GitHub Pages version.
+        Your profile, My List, history and settings are saved locally on this device.
+        Use Export my data to keep a backup or move your data to another device.
+      </p>
     </section>
   );
 }
-
 export function ProfileView() {
   const { profile, updateProfile, watchlist, history, searchHistory, toast, resetAll } = useStore();
   const { mode, set: setMode } = useModeSwitcher();

@@ -62,13 +62,13 @@ export function WatchView({ kind, id }: { kind: Kind; id: number }) {
   }
 
   const hasNext = episodes ? episodes.some((e) => e.number === episode + 1 && !e.upcoming) : false;
-  const go = (s: number, e: number) => router.replace(`/watch/${kind}/${id}?${kind === "tv" ? `s=${s}&` : ""}e=${e}`, { scroll: false });
+  const go = (s: number, e: number) => router.replace(`/watch?kind=${kind}&id=${id}${kind === "tv" ? `&s=${s}` : ""}&e=${e}`, { scroll: false });
 
   if (details.error) return <ErrorState error={details.error} onRetry={details.reload} />;
 
   return (
     <>
-      <Link href={`/${kind}/${id}`} className="link-more" style={{ margin: "4px 8px" }}>
+      <Link href={`/title?kind=${kind}&id=${id}`} className="link-more" style={{ margin: "4px 8px" }}>
         <ArrowLeft size={14} aria-hidden /> Back to details
       </Link>
       <div className="watch-layout">

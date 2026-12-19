@@ -1,6 +1,6 @@
 import type { Kind, Title } from "@/types";
 
-export const hrefFor = (t: { kind: Kind; id: number }) => `/${t.kind}/${t.id}`;
+export const hrefFor = (t: { kind: Kind; id: number }) => `/title?kind=${t.kind}&id=${t.id}`;
 
 export const kindLabel = (k: Kind) => (k === "movie" ? "Movie" : k === "tv" ? "Series" : "Anime");
 

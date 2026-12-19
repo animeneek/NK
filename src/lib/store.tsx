@@ -1,9 +1,10 @@
 "use client";
+import { ApiError } from "@/lib/fetcher";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { HistoryEntry, Mode, Profile, Title, WatchlistEntry } from "@/types";
 import { watchlistService } from "@/services/local/watchlistService";
 import { historyService, searchHistoryService } from "@/services/local/historyService";
-import { accountService, type SyncPayload } from "@/services/accountService";
+type SyncPayload = { profile: unknown; watchlist: unknown; history: unknown; searchHistory: unknown };
 import { clearFetchCache } from "@/lib/fetcher";
 import { applyTheme, DEFAULT_THEME } from "@/lib/theme";
 
@@ -125,16 +126,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       /* corrupted or blocked storage → defaults */
     }
     setReady(true);
-    accountService
-      .me()
-      .then(async (me) => {
-        setAccount(me);
-        setSyncState("syncing");
-        const remote = await accountService.pull();
-        applyRemote(remote.data);
-        setSyncState("synced");
-      })
-      .catch(() => setSyncState("off"));
+    setSyncState("off");
   }, [applyRemote]);
 
   // Persist locally.
@@ -147,23 +139,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [state, ready]);
 
-  // Debounced push to the account when signed in.
-  useEffect(() => {
-    if (!ready || !account) return;
-    if (skipPush.current) {
-      skipPush.current = false;
-      return;
-    }
-    setSyncState("syncing");
-    const t = setTimeout(() => {
-      accountService
-        .push(payload(stateRef.current))
-        .then(() => setSyncState("synced"))
-        .catch(() => setSyncState("error"));
-    }, 2500);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.profile, state.watchlist, state.history, state.searchHistory, account, ready]);
+  // Cloud sync is disabled for the static GitHub Pages deployment.
 
   // Theme + motion preference applied to <html>.
   useEffect(() => {
@@ -217,47 +193,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     toast("All local data reset");
   }, [toast]);
 
-  /* ── accounts ── */
-  const register = useCallback(
-    async (username: string, password: string) => {
-      const res = await accountService.register(username, password, payload(stateRef.current));
-      skipPush.current = true;
-      setAccount({ username: res.username });
-      setSyncState("synced");
-      toast(`Account created — welcome, ${res.username}`);
-    },
-    [toast],
-  );
-  const login = useCallback(
-    async (username: string, password: string) => {
-      const res = await accountService.login(username, password);
-      setAccount({ username: res.username });
-      if (res.data) {
-        applyRemote(res.data);
-        setSyncState("synced");
-      } else {
-        setSyncState("idle");
-      }
-      toast(`Signed in as ${res.username}`);
-    },
-    [applyRemote, toast],
-  );
+  /* Cloud accounts are unavailable on static hosting. Local data remains enabled. */
+  const unavailable = useCallback(async () => {
+    throw new ApiError("Cloud accounts are unavailable on this static version. Your local data is safe.", 503, "UNAVAILABLE");
+  }, []);
+  const register = unavailable;
+  const login = unavailable;
   const logout = useCallback(async () => {
-    await accountService.logout().catch(() => undefined);
     setAccount(null);
     setSyncState("off");
-    toast("Signed out — your data stays on this device");
-  }, [toast]);
-  const syncNow = useCallback(async () => {
-    setSyncState("syncing");
-    try {
-      await accountService.push(payload(stateRef.current));
-      setSyncState("synced");
-    } catch {
-      setSyncState("error");
-    }
   }, []);
-
+  const syncNow = unavailable;
   const value = useMemo<Store>(
     () => ({
       ...state, ready, toasts, account, syncState,

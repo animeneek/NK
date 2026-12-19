@@ -16,7 +16,7 @@ export function useModeSwitcher() {
     (m: Mode) => {
       if (m === mode) return;
       setMode(m);
-      if (/^\/(movie|tv|anime|watch)(\/|$)/.test(path)) router.push("/");
+      if (/^\/(movie|tv|anime|title|watch)(\/|$)/.test(path)) router.push("/");
     },
     [mode, setMode, path, router],
   );

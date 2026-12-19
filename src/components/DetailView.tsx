@@ -87,7 +87,7 @@ function SeriesEpisodes({ d }: { d: TitleDetail }) {
           ))}
         </select>
       </div>
-      <EpisodeList q={q} href={(e) => `/watch/tv/${d.id}?s=${season}&e=${e.number}`} />
+      <EpisodeList q={q} href={(e) => `/watch?kind=tv&id=${d.id}&s=${season}&e=${e.number}`} />
     </section>
   );
 }
@@ -132,7 +132,7 @@ function AnimeEpisodes({ d }: { d: TitleDetail }) {
       <div className="section-head">
         <h2 className="section-title display">Episodes</h2>
       </div>
-      <EpisodeList q={list} href={(e) => `/watch/anime/${d.id}?e=${e.number}`} />
+      <EpisodeList q={list} href={(e) => `/watch?kind=anime&id=${d.id}&e=${e.number}`} />
     </section>
   );
 }
@@ -214,7 +214,7 @@ export function DetailView({ kind, id }: { kind: Kind; id: number }) {
             </div>
             <p className="overview">{d.overview || "No synopsis available yet."}</p>
             <div className="featured-actions">
-              <Link href={`/watch/${d.kind}/${d.id}${d.kind === "tv" ? "?s=1&e=1" : d.kind === "anime" ? "?e=1" : ""}`} className="btn btn-light">
+              <Link href={`/watch?kind=${d.kind}&id=${d.id}${d.kind === "tv" ? "&s=1&e=1" : d.kind === "anime" ? "&e=1" : ""}`} className="btn btn-light">
                 <Play size={15} fill="currentColor" aria-hidden /> Watch
               </Link>
               <button className="btn btn-ghost" aria-pressed={saved} onClick={() => toggleWatchlist(d)}>
@@ -260,7 +260,7 @@ export function DetailView({ kind, id }: { kind: Kind; id: number }) {
               <div key={r.relation} style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                 <b style={{ minWidth: 110, fontSize: 13 }}>{r.relation}</b>
                 {r.items.map((i) => (
-                  <Link key={i.id} href={`/anime/${i.id}`} className="chip chip-light">
+                  <Link key={i.id} href={`/title?kind=anime&id=${i.id}`} className="chip chip-light">
                     {i.title}
                   </Link>
                 ))}
