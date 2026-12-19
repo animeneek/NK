@@ -1,4 +1,4 @@
-﻿const token = process.env.TMDB_API_READ_TOKEN;
+const token = process.env.TMDB_API_READ_TOKEN;
 if (!token) throw new Error("Missing TMDB_API_READ_TOKEN");
 
 const base = "https://api.themoviedb.org/3";
@@ -71,7 +71,8 @@ for (const kind of ["movie", "tv"]) {
   }
 }
 
-await import("node:fs/promises").then(fs =>
-  fs.writeFile("public/data/tmdb-catalog.json", JSON.stringify(catalog), "utf8")
-);
+const fs = await import("node:fs/promises");
+await fs.mkdir("public/data", { recursive: true });
+await fs.writeFile("public/data/tmdb-catalog.json", JSON.stringify(catalog), "utf8");
 console.log("TMDB static catalogue generated.");
+
