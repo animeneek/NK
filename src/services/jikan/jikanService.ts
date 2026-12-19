@@ -1,4 +1,4 @@
-import { ApiError, getJSON, qs } from "@/lib/fetcher";
+import { getJSON, qs } from "@/lib/fetcher";
 import { imageService } from "@/services/imageService";
 import { anilistMediaService } from "@/services/anilist/anilistService";
 import type { Episode, Genre, Paged, Person, Title, TitleDetail } from "@/types";
@@ -20,16 +20,8 @@ function direct<T>(url: string): Promise<T> {
 /** Server proxy first; if the server can't reach Jikan, the browser asks Jikan directly (it allows CORS). */
 async function get<T>(path: string, params: Record<string, any> = {}): Promise<T> {
   const query = qs(params);
-  try {
-    return await getJSON<T>(`/api/jikan/${path}${query}`, { ttl: 10 * 60_000 });
-  } catch (e) {
-    if (e instanceof ApiError && (e.code === "UPSTREAM" || e.code === "NETWORK" || e.status >= 500 || e.status === 429)) {
-      return direct<T>(`${DIRECT}/${path}${query}`);
-    }
-    throw e;
-  }
+  return direct<T>(`${DIRECT}/${path}${query}`);
 }
-
 /** MyAnimeList genre ids are stable — used only if the genre endpoint can't be reached. */
 const MAL_GENRES: Genre[] = [
   [1, "Action"], [2, "Adventure"], [5, "Avant Garde"], [46, "Award Winning"], [28, "Boys Love"], [4, "Comedy"], [8, "Drama"],

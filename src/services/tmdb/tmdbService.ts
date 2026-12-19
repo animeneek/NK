@@ -1,14 +1,23 @@
-import { getJSON, qs } from "@/lib/fetcher";
+import { getJSON } from "@/lib/fetcher";
 import type { Episode, Genre, Paged, Person, SeasonInfo, Title, TitleDetail, Video } from "@/types";
 
 type Kind = "movie" | "tv";
-const IMG = "https://image.tmdb.org/t/p/";
+type Catalog = {
+  lists: Record<string, any>;
+  genres: Record<string, Genre[]>;
+  details: Record<string, any>;
+  seasons: Record<string, any>;
+};
 
-export const tmdbImage = (path: string | null | undefined, size: string) => (path ? `${IMG}${size}${path}` : null);
+const IMG = "https://image.tmdb.org/t/p/";
+export const tmdbImage = (path: string | null | undefined, size: string) =>
+  path ? `${IMG}${size}${path}` : null;
+
+const catalog = () => getJSON<Catalog>("/NK/data/tmdb-catalog.json", { ttl: 300_000, retries: 1 });
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function normalize(r: any, kind: Kind): Title {
-  const date: string | undefined = (kind === "movie" ? r.release_date : r.first_air_date) || undefined;
+  const date = (kind === "movie" ? r.release_date : r.first_air_date) || undefined;
   const poster = tmdbImage(r.poster_path, "w500");
   const backdrop = tmdbImage(r.backdrop_path, "w1280");
   return {
@@ -27,7 +36,8 @@ function normalize(r: any, kind: Kind): Title {
     posterSource: poster ? "tmdb" : "fallback",
     backdropSource: backdrop ? "tmdb" : "fallback",
     imageFallback: !poster,
-    genres: (r.genres as Genre[] | undefined) ?? (r.genre_ids ?? []).map((id: number) => ({ id, name: "" })),
+    genres: (r.genres as Genre[] | undefined) ??
+      (r.genre_ids ?? []).map((id: number) => ({ id, name: "" })),
     runtime: r.runtime ?? (Array.isArray(r.episode_run_time) ? r.episode_run_time[0] : undefined),
     seasons: r.number_of_seasons,
     episodes: r.number_of_episodes,
@@ -36,68 +46,111 @@ function normalize(r: any, kind: Kind): Title {
   };
 }
 
-function paged(json: any, kind: Kind): Paged<Title> {
+function paged(items: Title[], page = 1): Paged<Title> {
+  const start = (page - 1) * 20;
   return {
-    items: (json.results ?? []).map((r: any) => normalize(r, kind)),
-    page: json.page ?? 1,
-    totalPages: Math.min(json.total_pages ?? 1, 500),
-    total: json.total_results,
+    items: items.slice(start, start + 20),
+    page,
+    totalPages: Math.max(1, Math.ceil(items.length / 20)),
+    total: items.length,
   };
 }
 
-const get = <T>(path: string, params: Record<string, any> = {}) => getJSON<T>(`/api/tmdb/${path}${qs(params)}`);
+function listKey(kind: Kind, list: string) {
+  if (kind === "tv" && list === "on_the_air") return "tv_on_the_air";
+  return `${kind}_${list}`;
+}
 
 export const tmdbService = {
   async trending(kind: Kind, page = 1) {
-    return paged(await get(`trending/${kind}/week`, { page }), kind);
+    const data = await catalog();
+    return paged((data.lists[`trending_${kind}`]?.results ?? []).map((r: any) => normalize(r, kind)), page);
   },
-  /** Today's most-trending title across movies and series. */
+
   async trendingAll(): Promise<Paged<Title>> {
-    const json: any = await get("trending/all/week");
-    const items = (json.results ?? [])
+    const data = await catalog();
+    const items = (data.lists.trending_all?.results ?? [])
       .filter((r: any) => r.media_type === "movie" || r.media_type === "tv")
       .map((r: any) => normalize(r, r.media_type));
-    return { items, page: 1, totalPages: 1 };
+    return paged(items);
   },
+
   async list(kind: Kind, list: "popular" | "top_rated" | "upcoming" | "now_playing" | "on_the_air" | "airing_today", page = 1) {
-    return paged(await get(`${kind}/${list}`, { page }), kind);
+    const data = await catalog();
+    return paged((data.lists[listKey(kind, list)]?.results ?? []).map((r: any) => normalize(r, kind)), page);
   },
+
   async genres(kind: Kind): Promise<Genre[]> {
-    const json: any = await get(`genre/${kind}/list`);
-    return json.genres ?? [];
+    const data = await catalog();
+    return data.genres[kind] ?? [];
   },
-  async discover(
-    kind: Kind,
-    o: { genre?: string; year?: number; minRating?: number; sort?: string; page?: number; includeAdult?: boolean },
-  ) {
-    const dateKey = kind === "movie" ? "primary_release_year" : "first_air_date_year";
-    const sort = o.sort ?? "popularity.desc";
-    const json: any = await get(`discover/${kind}`, {
-      with_genres: o.genre,
-      [dateKey]: o.year,
-      "vote_average.gte": o.minRating,
-      "vote_count.gte": sort.startsWith("vote_average") || o.minRating ? 150 : undefined,
-      sort_by: sort,
-      page: o.page ?? 1,
-      include_adult: Boolean(o.includeAdult),
+
+  async discover(kind: Kind, options: {
+    genre?: string;
+    year?: number;
+    minRating?: number;
+    sort?: string;
+    page?: number;
+    includeAdult?: boolean;
+  }) {
+    const data = await catalog();
+    const keys = kind === "movie"
+      ? ["trending_movie", "movie_popular", "movie_top_rated", "movie_upcoming"]
+      : ["trending_tv", "tv_popular", "tv_top_rated", "tv_on_the_air"];
+    const unique = new Map<number, any>();
+    for (const key of keys) {
+      for (const item of data.lists[key]?.results ?? []) unique.set(item.id, item);
+    }
+
+    let items = [...unique.values()].map(item => normalize(item, kind));
+    const genreIds = (options.genre ?? "").split(",").map(Number).filter(Number.isFinite);
+    if (genreIds.length) {
+      items = items.filter(item => {
+        const ids = item.genres?.map(g => g.id) ?? [];
+        return genreIds.some(id => ids.includes(id));
+      });
+    }
+    if (options.year) items = items.filter(item => item.year === options.year);
+    if (options.minRating) items = items.filter(item => item.rating >= options.minRating!);
+
+    const sort = options.sort ?? "popularity.desc";
+    items.sort((a, b) => {
+      if (sort.startsWith("vote_average")) return b.rating - a.rating;
+      if (sort.startsWith("release_date") || sort.startsWith("first_air_date")) {
+        return (b.releaseDate ?? "").localeCompare(a.releaseDate ?? "");
+      }
+      if (sort.startsWith("original_title") || sort.startsWith("name")) return a.title.localeCompare(b.title);
+      return (b.votes ?? 0) - (a.votes ?? 0);
     });
-    return paged(json, kind);
+    return paged(items, options.page ?? 1);
   },
-  async search(query: string, page = 1, includeAdult = false): Promise<Paged<Title>> {
-    const json: any = await get("search/multi", { query, page, include_adult: includeAdult });
-    const items = (json.results ?? [])
-      .filter((r: any) => r.media_type === "movie" || r.media_type === "tv")
-      .map((r: any) => normalize(r, r.media_type));
-    return { items, page: json.page ?? 1, totalPages: Math.min(json.total_pages ?? 1, 50), total: json.total_results };
+
+  async search(query: string, page = 1, _includeAdult = false): Promise<Paged<Title>> {
+    const data = await catalog();
+    const q = query.trim().toLocaleLowerCase();
+    if (!q) return paged([]);
+    const unique = new Map<string, Title>();
+    for (const [key, value] of Object.entries(data.lists)) {
+      const kind: Kind | null = key.endsWith("_tv") || key.startsWith("tv_") ? "tv"
+        : key.endsWith("_movie") || key.startsWith("movie_") ? "movie" : null;
+      if (!kind) continue;
+      for (const item of value?.results ?? []) {
+        const title = normalize(item, kind);
+        if (`${title.title} ${title.overview}`.toLocaleLowerCase().includes(q)) {
+          unique.set(title.key, title);
+        }
+      }
+    }
+    return paged([...unique.values()], page);
   },
+
   async details(kind: Kind, id: number): Promise<TitleDetail> {
-    const r: any = await get(`${kind}/${id}`, { append_to_response: "credits,videos,similar,recommendations" });
+    const data = await catalog();
+    const r = data.details[`${kind}-${id}`];
+    if (!r) throw new Error("This title is not in the locally cached catalogue yet.");
     const base = normalize(r, kind);
     const cast: Person[] = (r.credits?.cast ?? []).slice(0, 20).map((c: any) => ({
-      id: c.id,
-      name: c.name,
-      role: c.character,
-      image: tmdbImage(c.profile_path, "w185"),
+      id: c.id, name: c.name, role: c.character, image: tmdbImage(c.profile_path, "w185"),
     }));
     const crew: Person[] = (r.credits?.crew ?? [])
       .filter((c: any) => ["Director", "Writer", "Screenplay", "Producer", "Creator", "Executive Producer"].includes(c.job))
@@ -123,9 +176,12 @@ export const tmdbService = {
       trailerUrl: videos[0] ? `https://www.youtube-nocookie.com/embed/${videos[0].key}` : undefined,
     };
   },
+
   async season(id: number, season: number): Promise<Episode[]> {
-    const r: any = await get(`tv/${id}/season/${season}`);
-    return (r.episodes ?? []).map((e: any) => ({
+    const data = await catalog();
+    const result = data.seasons[`${id}-${season}`];
+    if (!result) return [];
+    return (result.episodes ?? []).map((e: any) => ({
       number: e.episode_number,
       season,
       title: e.name,

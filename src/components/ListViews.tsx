@@ -130,7 +130,7 @@ export function HistoryView() {
                 </span>
                 {h.type === "watched" && (
                   <Link
-                    href={`/watch/${h.title.kind}/${h.title.id}${h.title.kind === "tv" ? `?s=${h.season ?? 1}&e=${h.episode ?? 1}` : h.title.kind === "anime" ? `?e=${h.episode ?? 1}` : ""}`}
+                    href={`/watch?kind=${h.title.kind}&id=${h.title.id}${h.title.kind === "tv" ? `&s=${h.season ?? 1}&e=${h.episode ?? 1}` : h.title.kind === "anime" ? `&e=${h.episode ?? 1}` : ""}`}
                     className="btn btn-accent btn-sm"
                   >
                     <Play size={13} fill="currentColor" aria-hidden /> Resume
