@@ -100,6 +100,11 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: Flatten installer files
+        run: |
+          find release-assets -mindepth 2 -type f -exec cp {} release-assets/ \;
+          find release-assets -mindepth 1 -type d -prune -exec rm -rf {} +
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
