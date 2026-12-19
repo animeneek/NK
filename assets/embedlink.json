@@ -1,38 +1,20 @@
 {
   "colorSource": "accent",
   "movie": [
-    {
-      "name": "Source 1",
-      "url": "https://embedmaster.link/movie/{tmdb}"
-    },
-    {
-      "name": "Source 2",
-      "url": "https://player.embed-api.stream/?id={tmdb}&type=movie"
-    }
+    { "name": "Source 1", "url": "https://embedmaster.link/movie/{tmdb}" },
+    { "name": "Source 2", "url": "https://player.embed-api.stream/?id={tmdb}&type=movie" }
   ],
   "tv": [
-    {
-      "name": "Source 1",
-      "url": "https://embedmaster.link/tv/{tmdb}/{season}/{episode}"
-    },
-    {
-      "name": "Source 2",
-      "url": "https://player.embed-api.stream/?id={tmdb}&s={season}&e={episode}"
-    }
+    { "name": "Source 1", "url": "https://embedmaster.link/tv/{tmdb}/{season}/{episode}" },
+    { "name": "Source 2", "url": "https://player.embed-api.stream/?id={tmdb}&s={season}&e={episode}" }
   ],
   "anime": [
-    {
-      "name": "MegaPlay",
-      "url": "https://megaplay.buzz/stream/mal/{mal}/{currentEpisode}/{lang}"
-    }
+    { "name": "Source 1", "url": "https://megaplay.buzz/stream/mal/{mal}/{currentEpisode}/{lang}" }
   ],
-  "lang": {
-    "sub": "sub",
-    "dub": "dub"
-  },
-  "stmp": {
+  "lang": { "sub": "sub", "dub": "dub" },
+  "stml": {
     "enabled": true,
-    "label": "STMP",
+    "label": "STML",
     "dataUrl": "https://raw.githubusercontent.com/animeneek/Neek/main/anime/hianime.json",
     "appendColor": true
   }
