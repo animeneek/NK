@@ -125,10 +125,30 @@ export const tmdbService = {
     return paged(items, options.page ?? 1);
   },
 
-  async search(query: string, page = 1, _includeAdult = false): Promise<Paged<Title>> {
-    const data = await catalog();
-    const q = query.trim().toLocaleLowerCase();
+  async search(query: string, page = 1, includeAdult = false): Promise<Paged<Title>> {
+    const q = query.trim();
     if (!q) return paged([]);
+    const proxy = process.env.NEXT_PUBLIC_TMDB_PROXY_URL;
+    if (proxy) {
+      const params = new URLSearchParams({ query: q, page: String(page), include_adult: String(includeAdult) });
+      const response = await getJSON<{ results?: any[]; page?: number; total_pages?: number; total_results?: number }>(
+        `${proxy.replace(/\\/$/, "")}/3/search/multi?${params.toString()}`,
+        { ttl: 60_000, retries: 1, init: { headers: { Accept: "application/json" } } },
+      );
+      const items = (response.results ?? [])
+        .filter((item: any) => item.media_type === "movie" || item.media_type === "tv")
+        .map((item: any) => normalize(item, item.media_type as Kind));
+      return {
+        items,
+        page: response.page ?? page,
+        totalPages: Math.max(1, response.total_pages ?? 1),
+        total: response.total_results ?? items.length,
+      };
+    }
+
+    // Temporary fallback until the public Pages build is configured with the Worker URL.
+    const data = await catalog();
+    const needle = q.toLocaleLowerCase();
     const unique = new Map<string, Title>();
     for (const [key, value] of Object.entries(data.lists)) {
       const kind: Kind | null = key.endsWith("_tv") || key.startsWith("tv_") ? "tv"
@@ -136,9 +156,7 @@ export const tmdbService = {
       if (!kind) continue;
       for (const item of value?.results ?? []) {
         const title = normalize(item, kind);
-        if (`${title.title} ${title.overview}`.toLocaleLowerCase().includes(q)) {
-          unique.set(title.key, title);
-        }
+        if (`${title.title} ${title.overview}`.toLocaleLowerCase().includes(needle)) unique.set(title.key, title);
       }
     }
     return paged([...unique.values()], page);
