@@ -23,9 +23,10 @@ function AccountCard() {
     <section className="form-card" aria-label="Account" style={{ margin: "var(--gap) 0 0" }}>
       <h3 className="display">Account &amp; sync</h3>
       <p className="card-sub" style={{ margin: 0 }}>
-        Cloud accounts are unavailable on this static GitHub Pages version.
-        Your profile, My List, history and settings are saved locally on this device.
-        Use Export my data to keep a backup or move your data to another device.
+        ✨ Something better is on the way!
+        We're working behind the scenes to bring you a smoother way to sync your profile, My List, watch history and settings across devices.
+        For now, everything stays saved on this device. Stay tuned — your NK experience is getting even better!
+        💡 Use Export my data anytime to keep a backup or move your data to another device.
       </p>
     </section>
   );
