@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1300" width="900" height="1300">
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d89a6a"/><stop offset="1" stop-color="#b87548"/></linearGradient>
+    <linearGradient id="tee" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfdfb"/><stop offset="1" stop-color="#d7e9e3"/></linearGradient>
+    <linearGradient id="pants" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff1ec"/><stop offset="1" stop-color="#a9d3c8"/></linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a3a34"/><stop offset="1" stop-color="#050f0d"/></linearGradient>
+  </defs>
+  <!-- pants -->
+  <path d="M250 720 C300 700 520 700 600 730 L640 1300 L470 1300 L430 900 L400 1300 L225 1300 Z" fill="url(#pants)"/>
+  <path d="M430 900 L470 1300 L400 1300 Z" fill="#8fbfb2" opacity=".55"/>
+  <path d="M300 760 C340 900 340 1100 330 1300 L225 1300 C240 1100 260 900 250 740Z" fill="#8fbfb2" opacity=".35"/>
+  <!-- right arm (hand in pocket) -->
+  <path d="M600 430 C660 520 650 640 590 760 L520 760 C560 650 560 560 540 470Z" fill="url(#skin)"/>
+  <!-- tee body -->
+  <path d="M290 410 C330 380 520 380 590 410 C640 450 650 600 640 760 C560 790 330 790 245 760 C240 620 250 470 290 410Z" fill="url(#tee)"/>
+  <!-- tee shadow folds -->
+  <path d="M300 460 C340 560 330 680 300 770 L260 760 C255 640 270 520 300 460Z" fill="#b9d6cd" opacity=".7"/>
+  <path d="M470 520 C520 600 540 690 520 780 L470 780 C490 690 480 600 470 520Z" fill="#c5ddd5" opacity=".7"/>
+  <path d="M400 560 C440 620 430 700 400 770 L380 770 C400 700 400 620 400 560Z" fill="#c9e0d9" opacity=".6"/>
+  <!-- chest pocket -->
+  <path d="M330 500 L420 495 L422 560 L332 566Z" fill="none" stroke="#a9cbc0" stroke-width="5" stroke-linejoin="round"/>
+  <!-- left sleeve + arm -->
+  <path d="M290 410 C220 430 160 500 130 600 L215 640 C240 580 270 540 330 520Z" fill="url(#tee)"/>
+  <path d="M130 600 L215 640 L200 680 L120 650Z" fill="#b9d6cd"/>
+  <path d="M170 640 C150 780 190 900 260 980 L330 940 C290 860 270 760 280 650Z" fill="url(#skin)"/>
+  <path d="M260 980 C240 1030 250 1070 280 1090 C320 1080 340 1040 330 940Z" fill="#f4f9f7"/>
+  <path d="M245 1000 L335 950 L345 1010 L250 1050Z" fill="#fff" stroke="#c9ddd6" stroke-width="3"/>
+  <ellipse cx="285" cy="1105" rx="34" ry="26" fill="url(#skin)"/>
+  <!-- neck -->
+  <path d="M385 350 L385 420 C420 450 470 440 505 410 L505 350Z" fill="#b87548"/>
+  <path d="M385 400 C420 440 470 430 505 400 L505 420 C470 450 420 455 385 420Z" fill="#9a5f39" opacity=".6"/>
+  <!-- head -->
+  <path d="M340 230 C340 170 560 160 565 240 C570 320 540 390 450 410 C370 400 335 320 340 230Z" fill="url(#skin)"/>
+  <path d="M490 250 C530 290 540 350 480 405 C540 390 575 330 565 250Z" fill="#9a5f39" opacity=".55"/>
+  <!-- ear -->
+  <path d="M560 255 C590 250 595 300 565 320Z" fill="#c98a5e"/>
+  <!-- hair -->
+  <path d="M300 250 C270 150 330 80 400 70 C470 20 580 50 600 120 C640 160 640 240 600 300 C610 240 590 200 560 190 C540 230 480 200 440 170 C420 210 380 230 365 280 C350 300 330 300 300 250Z" fill="url(#hair)"/>
+  <path d="M310 170 C260 200 250 280 300 330 C290 280 310 230 335 205Z" fill="url(#hair)"/>
+  <path d="M580 150 C640 190 650 270 610 340 C620 280 600 230 585 205Z" fill="url(#hair)"/>
+  <path d="M360 120 C400 90 450 85 500 100" stroke="#3f6b62" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>
+  <path d="M420 150 C460 130 520 130 560 160" stroke="#3f6b62" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <!-- face: heavy-lidded, serious -->
+  <path d="M385 272 C405 262 430 262 450 274" stroke="#0b1d19" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M485 272 C505 260 530 262 548 272" stroke="#0b1d19" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <ellipse cx="418" cy="296" rx="20" ry="11" fill="#fff" opacity=".92"/>
+  <ellipse cx="518" cy="296" rx="20" ry="11" fill="#fff" opacity=".92"/>
+  <circle cx="424" cy="296" r="9" fill="#2a1a10"/><circle cx="522" cy="296" r="9" fill="#2a1a10"/>
+  <path d="M396 290 C412 282 436 284 440 292" stroke="#0b1d19" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M494 290 C512 282 536 284 540 292" stroke="#0b1d19" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M468 300 C472 330 470 345 460 352 C470 358 482 356 486 350" stroke="#8a5230" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M430 378 C455 388 490 384 508 372" stroke="#6b3a20" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1300" width="900" height="1300">
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3d3"/><stop offset="1" stop-color="#f0b79f"/></linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4eeff"/><stop offset="0.6" stop-color="#c9b8ff"/><stop offset="1" stop-color="#7f6ad9"/></linearGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2150"/><stop offset="1" stop-color="#120d2c"/></linearGradient>
+    <radialGradient id="orb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#9cf3ff"/><stop offset="1" stop-color="#9cf3ff" stop-opacity="0"/></radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <!-- energy orb -->
+  <circle cx="140" cy="760" r="170" fill="url(#orb)" opacity=".85"/>
+  <circle cx="140" cy="760" r="60" fill="#fff"/>
+  <path d="M60 760 C100 680 180 680 220 760" stroke="#ff6ad5" stroke-width="6" fill="none" filter="url(#glow)"/>
+  <!-- long coat tails -->
+  <path d="M260 700 L240 1300 L470 1300 L450 760Z" fill="url(#coat)"/>
+  <path d="M470 740 L500 1300 L700 1300 L640 720Z" fill="#1a1338"/>
+  <path d="M250 1000 L470 1000" stroke="#ff6ad5" stroke-width="5" opacity=".9"/>
+  <!-- legs -->
+  <path d="M300 880 L300 1300 L410 1300 L430 880Z" fill="#0c0820"/>
+  <path d="M470 880 L490 1300 L600 1300 L600 880Z" fill="#0c0820"/>
+  <!-- torso -->
+  <path d="M270 420 C340 380 520 380 610 420 C650 520 640 660 640 760 L260 770 C250 640 240 500 270 420Z" fill="url(#coat)"/>
+  <!-- inner shirt + collar -->
+  <path d="M400 410 L450 560 L500 410 C470 390 430 390 400 410Z" fill="#f4eeff"/>
+  <path d="M390 400 L450 580 L450 760 L410 760 L370 460Z" fill="#251b4a"/>
+  <path d="M510 400 L450 580 L450 760 L490 760 L530 460Z" fill="#1c1440"/>
+  <path d="M385 410 L445 575" stroke="#7ef0ff" stroke-width="5" opacity=".9"/>
+  <path d="M515 410 L455 575" stroke="#7ef0ff" stroke-width="5" opacity=".9"/>
+  <!-- belt -->
+  <path d="M262 740 L640 730 L642 780 L262 790Z" fill="#7f6ad9"/>
+  <circle cx="450" cy="762" r="22" fill="#ff6ad5"/>
+  <!-- left (orb) arm -->
+  <path d="M270 430 C200 470 160 560 170 650 C175 700 150 730 140 770 L215 785 C250 720 270 660 300 600Z" fill="url(#coat)"/>
+  <path d="M150 700 C130 730 120 760 130 790 C160 800 215 790 225 770 C230 740 200 710 150 700Z" fill="url(#skin)"/>
+  <!-- right arm at side -->
+  <path d="M610 420 C680 470 700 580 690 700 L640 760 L600 720 C610 620 590 520 570 470Z" fill="url(#coat)"/>
+  <path d="M640 740 C650 790 650 830 635 860 C610 850 600 800 610 740Z" fill="url(#skin)"/>
+  <!-- neck -->
+  <path d="M410 340 L410 410 C440 430 470 430 495 410 L495 340Z" fill="#e8a98f"/>
+  <!-- back hair -->
+  <path d="M290 230 C250 330 280 470 330 560 C350 470 340 400 360 330Z" fill="url(#hair)"/>
+  <path d="M610 230 C650 330 630 470 580 560 C560 470 570 400 550 330Z" fill="url(#hair)"/>
+  <!-- head -->
+  <path d="M345 235 C350 160 560 160 562 235 C566 320 530 385 452 400 C380 385 340 320 345 235Z" fill="url(#skin)"/>
+  <!-- bangs: spiky -->
+  <path d="M300 250 C280 150 340 70 430 55 C520 40 620 100 610 220 C600 250 580 260 570 270 L555 200 L520 270 L495 190 L450 280 L420 190 L385 270 L360 200 L345 290 C320 290 305 270 300 250Z" fill="url(#hair)"/>
+  <path d="M400 60 L450 5 L470 70Z" fill="url(#hair)"/>
+  <path d="M500 62 L580 20 L560 100Z" fill="url(#hair)"/>
+  <path d="M330 90 L300 20 L380 70Z" fill="url(#hair)"/>
+  <path d="M360 130 C400 100 470 95 520 110" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>
+  <!-- eyes: big, glowing -->
+  <path d="M385 292 C405 280 432 282 448 296" stroke="#241a55" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M492 296 C510 282 538 280 556 292" stroke="#241a55" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="418" cy="316" rx="22" ry="20" fill="#fff"/><ellipse cx="526" cy="316" rx="22" ry="20" fill="#fff"/>
+  <circle cx="420" cy="318" r="15" fill="#6a4bd8"/><circle cx="528" cy="318" r="15" fill="#6a4bd8"/>
+  <circle cx="420" cy="318" r="7" fill="#1a1040"/><circle cx="528" cy="318" r="7" fill="#1a1040"/>
+  <circle cx="413" cy="311" r="5" fill="#fff"/><circle cx="521" cy="311" r="5" fill="#fff"/>
+  <path d="M470 350 L476 364 L464 364" stroke="#d58d77" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M446 384 C462 392 482 392 498 384" stroke="#b2593f" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- ear + earring -->
+  <path d="M342 300 C322 300 322 340 346 346Z" fill="#f0b79f"/>
+  <circle cx="330" cy="352" r="8" fill="#7ef0ff"/>
+</svg>
