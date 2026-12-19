@@ -2,11 +2,11 @@
   "colorSource": "accent",
   "movie": [
     { "name": "Source 1", "url": "https://embedmaster.link/movie/{tmdb}" },
-    { "name": "Source 2", "url": "https://player.embed-api.stream/?id={tmdb}&type=movie" }
+    { "name": "Source 2", "url": "https://vaplayer.ru/embed/movie/{tmdb}" }
   ],
   "tv": [
     { "name": "Source 1", "url": "https://embedmaster.link/tv/{tmdb}/{season}/{episode}" },
-    { "name": "Source 2", "url": "https://player.embed-api.stream/?id={tmdb}&s={season}&e={episode}" }
+    { "name": "Source 2", "url": "https://vaplayer.ru/embed/tv/{tmdb}/{season}/{episode}" }
   ],
   "anime": [
     { "name": "Source 1", "url": "https://megaplay.buzz/stream/mal/{mal}/{currentEpisode}/{lang}" }
