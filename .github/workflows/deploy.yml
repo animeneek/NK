@@ -39,7 +39,8 @@ jobs:
 
       - name: Build static site
         run: npm run build
-
+        env:
+          NEXT_PUBLIC_TMDB_PROXY_URL: https://nk-tmdb-proxy.neek-tmdb-proxy-2026.workers.dev
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
@@ -59,4 +60,5 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
 
