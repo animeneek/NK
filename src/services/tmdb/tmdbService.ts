@@ -103,7 +103,7 @@ export const tmdbService = {
     }
 
     let items = [...unique.values()].map(item => normalize(item, kind));
-    const genreIds = (options.genre ?? "").split(",").map(Number).filter(Number.isFinite);
+    const genreIds = (options.genre ?? "").split(",").map(Number).filter(id => Number.isFinite(id) && id > 0);
     if (genreIds.length) {
       items = items.filter(item => {
         const ids = item.genres?.map(g => g.id) ?? [];
